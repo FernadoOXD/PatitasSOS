@@ -1,0 +1,173 @@
+package com.upchiapas.kt_template.presentation.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.upchiapas.kt_template.domain.model.UserRole
+import com.upchiapas.kt_template.domain.repository.SessionManager
+import com.upchiapas.kt_template.presentation.components.EmptyStateView
+import com.upchiapas.kt_template.presentation.features.auth.LoginScreen
+import com.upchiapas.kt_template.presentation.features.auth.RegisterScreen
+import com.upchiapas.kt_template.presentation.features.contact.ContactScreen
+import com.upchiapas.kt_template.presentation.features.home.HomeOwnerScreen
+import com.upchiapas.kt_template.presentation.features.home.HomeVetScreen
+
+@Composable
+fun AppNavGraph(
+    sessionManager: SessionManager,
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+    targetRoute: String? = null,
+    resourceId: String? = null,
+) {
+    val session by sessionManager.sessionFlow.collectAsStateWithLifecycle(initialValue = null)
+
+    // Escucha de unauthorizedEvents
+    LaunchedEffect(Unit) {
+        sessionManager.unauthorizedEvents.collect {
+            navController.navigate(Screen.Login) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
+    // Redirección por sesión / DeepLink de notificaciones FCM
+    LaunchedEffect(session, targetRoute, resourceId) {
+        val currentSession = session
+        if (currentSession != null) {
+            if (!targetRoute.isNullOrBlank()) {
+                when (targetRoute) {
+                    "adoptions_list" -> navController.navigate(Screen.AdoptionsList(resourceId))
+                    "medical_card" -> if (resourceId != null) navController.navigate(Screen.MedicalCard(resourceId))
+                    "lost_alert_detail" -> if (resourceId != null) navController.navigate(Screen.LostAlertDetail(resourceId))
+                }
+            } else {
+                val startScreen = when (currentSession.user.role) {
+                    UserRole.VETERINARIO_REFUGIO -> Screen.HomeVet
+                    UserRole.DUENO_ADOPTANTE -> Screen.HomeOwner
+                }
+                navController.navigate(startScreen) {
+                    popUpTo(Screen.Login) { inclusive = true }
+                }
+            }
+        }
+    }
+
+    val startDestination: Screen = if (session != null) {
+        when (session?.user?.role) {
+            UserRole.VETERINARIO_REFUGIO -> Screen.HomeVet
+            else -> Screen.HomeOwner
+        }
+    } else {
+        Screen.Login
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier,
+    ) {
+        composable<Screen.Login> {
+            LoginScreen(
+                onNavigateToRegister = {
+                    navController.navigate(Screen.Register)
+                },
+                onLoginSuccess = {
+                    val target = when (session?.user?.role) {
+                        UserRole.VETERINARIO_REFUGIO -> Screen.HomeVet
+                        else -> Screen.HomeOwner
+                    }
+                    navController.navigate(target) {
+                        popUpTo(Screen.Login) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable<Screen.Register> {
+            RegisterScreen(
+                onNavigateToLogin = {
+                    navController.popBackStack()
+                },
+                onRegisterSuccess = {
+                    val target = when (session?.user?.role) {
+                        UserRole.VETERINARIO_REFUGIO -> Screen.HomeVet
+                        else -> Screen.HomeOwner
+                    }
+                    navController.navigate(target) {
+                        popUpTo(Screen.Login) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable<Screen.HomeVet> {
+            HomeVetScreen(
+                onNavigateToPets = { navController.navigate(Screen.PetsList) },
+                onNavigateToAdoptions = { navController.navigate(Screen.AdoptionsList()) },
+                onNavigateToRadar = { navController.navigate(Screen.RadarList) },
+                onNavigateToContact = { navController.navigate(Screen.Contact) },
+                onLogout = {
+                    navController.navigate(Screen.Login) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable<Screen.HomeOwner> {
+            HomeOwnerScreen(
+                onNavigateToPets = { navController.navigate(Screen.PetsList) },
+                onNavigateToAdoptions = { navController.navigate(Screen.AdoptionsList()) },
+                onNavigateToRadar = { navController.navigate(Screen.RadarList) },
+                onNavigateToContact = { navController.navigate(Screen.Contact) },
+                onLogout = {
+                    navController.navigate(Screen.Login) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable<Screen.Contact> {
+            ContactScreen(
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
+        // Placeholders para futuros módulos y DeepLinks
+        composable<Screen.PetsList> {
+            EmptyStateView(message = "Módulo de Mascotas (Próximamente)")
+        }
+
+        composable<Screen.CreatePet> {
+            EmptyStateView(message = "Módulo de Crear Mascota (Próximamente)")
+        }
+
+        composable<Screen.AdoptionsList> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.AdoptionsList>()
+            EmptyStateView(message = "Módulo de Adopciones (ID: ${args.adoptionId ?: "Todas"})")
+        }
+
+        composable<Screen.MedicalCard> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.MedicalCard>()
+            EmptyStateView(message = "Ficha Médica de Mascota ID: ${args.petId}")
+        }
+
+        composable<Screen.RadarList> {
+            EmptyStateView(message = "Módulo Radar de Extravíos (Próximamente)")
+        }
+
+        composable<Screen.LostAlertDetail> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.LostAlertDetail>()
+            EmptyStateView(message = "Detalle de Alerta de Extravío ID: ${args.alertId}")
+        }
+    }
+}

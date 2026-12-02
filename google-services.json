@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "696372546858",
+    "project_id": "patitassos-32e79",
+    "storage_bucket": "patitassos-32e79.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:696372546858:android:107e193d43e49ba69a6253",
+        "android_client_info": {
+          "package_name": "com.upchiapas.kt_template"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBWBk1raqPh8_HHNlpcCQYBdJ8AH0ziS8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
