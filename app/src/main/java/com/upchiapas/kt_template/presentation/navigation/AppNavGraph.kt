@@ -18,6 +18,7 @@ import com.upchiapas.kt_template.presentation.features.auth.RegisterScreen
 import com.upchiapas.kt_template.presentation.features.contact.ContactScreen
 import com.upchiapas.kt_template.presentation.features.home.HomeOwnerScreen
 import com.upchiapas.kt_template.presentation.features.home.HomeVetScreen
+import com.upchiapas.kt_template.presentation.features.medical.MedicalCardScreen
 import com.upchiapas.kt_template.presentation.features.pets.CreatePetScreen
 import com.upchiapas.kt_template.presentation.features.pets.MyPetsScreen
 
@@ -161,15 +162,19 @@ fun AppNavGraph(
             )
         }
 
+        // Cartilla Médica Online
+        composable<Screen.MedicalCard> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.MedicalCard>()
+            MedicalCardScreen(
+                petId = args.petId,
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
         // Placeholders para futuros módulos y DeepLinks
         composable<Screen.AdoptionsList> { backStackEntry ->
             val args = backStackEntry.toRoute<Screen.AdoptionsList>()
             EmptyStateView(message = "Módulo de Adopciones (ID: ${args.adoptionId ?: "Todas"})")
-        }
-
-        composable<Screen.MedicalCard> { backStackEntry ->
-            val args = backStackEntry.toRoute<Screen.MedicalCard>()
-            EmptyStateView(message = "Ficha Médica de Mascota ID: ${args.petId}")
         }
 
         composable<Screen.RadarList> {
