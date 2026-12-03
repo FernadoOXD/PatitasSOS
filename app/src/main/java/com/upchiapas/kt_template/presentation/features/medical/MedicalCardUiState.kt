@@ -8,6 +8,7 @@ data class MedicalCardUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val records: List<MedicalRecord> = emptyList(),
+    val isOfflineCache: Boolean = false,
     val currentUserRole: UserRole? = null,
     val isCreating: Boolean = false,
     val isCreateSuccess: Boolean = false,

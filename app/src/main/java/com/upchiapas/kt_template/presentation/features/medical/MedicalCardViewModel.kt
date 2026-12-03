@@ -56,6 +56,7 @@ class MedicalCardViewModel @Inject constructor(
                             it.copy(
                                 isLoading = false,
                                 records = result.data,
+                                isOfflineCache = result.isOfflineCache,
                             )
                         }
                     }

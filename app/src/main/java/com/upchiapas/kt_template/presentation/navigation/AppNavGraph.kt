@@ -21,6 +21,7 @@ import com.upchiapas.kt_template.presentation.features.home.HomeVetScreen
 import com.upchiapas.kt_template.presentation.features.medical.MedicalCardScreen
 import com.upchiapas.kt_template.presentation.features.pets.CreatePetScreen
 import com.upchiapas.kt_template.presentation.features.pets.MyPetsScreen
+import com.upchiapas.kt_template.presentation.features.radar.RadarListScreen
 
 @Composable
 fun AppNavGraph(
@@ -150,7 +151,7 @@ fun AppNavGraph(
             MyPetsScreen(
                 onNavigateToCreatePet = { navController.navigate(Screen.CreatePet) },
                 onNavigateToMedicalCard = { petId -> navController.navigate(Screen.MedicalCard(petId)) },
-                onNavigateToReportLost = { petId -> navController.navigate(Screen.LostAlertDetail(petId)) },
+                onNavigateToReportLost = { _ -> navController.navigate(Screen.RadarList) },
                 onNavigateBack = { navController.popBackStack() },
             )
         }
@@ -171,14 +172,18 @@ fun AppNavGraph(
             )
         }
 
+        // Radar de Extravíos SOS
+        composable<Screen.RadarList> {
+            RadarListScreen(
+                onNavigateToAlertDetail = { alertId -> navController.navigate(Screen.LostAlertDetail(alertId)) },
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
         // Placeholders para futuros módulos y DeepLinks
         composable<Screen.AdoptionsList> { backStackEntry ->
             val args = backStackEntry.toRoute<Screen.AdoptionsList>()
             EmptyStateView(message = "Módulo de Adopciones (ID: ${args.adoptionId ?: "Todas"})")
-        }
-
-        composable<Screen.RadarList> {
-            EmptyStateView(message = "Módulo Radar de Extravíos (Próximamente)")
         }
 
         composable<Screen.LostAlertDetail> { backStackEntry ->
