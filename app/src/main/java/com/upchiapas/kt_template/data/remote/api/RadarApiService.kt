@@ -21,6 +21,11 @@ interface RadarApiService {
         @Query("status") status: String? = "ACTIVA",
     ): Response<List<LostAlertDto>>
 
+    @GET("api/v1/lost-alerts/{id}")
+    suspend fun getAlertDetail(
+        @Path("id") alertId: String,
+    ): Response<LostAlertDto>
+
     @POST("api/v1/lost-alerts")
     suspend fun createLostAlert(
         @Body request: CreateLostAlertRequestDto,

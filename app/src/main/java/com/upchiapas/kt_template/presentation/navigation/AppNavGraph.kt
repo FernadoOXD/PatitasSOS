@@ -21,6 +21,7 @@ import com.upchiapas.kt_template.presentation.features.home.HomeVetScreen
 import com.upchiapas.kt_template.presentation.features.medical.MedicalCardScreen
 import com.upchiapas.kt_template.presentation.features.pets.CreatePetScreen
 import com.upchiapas.kt_template.presentation.features.pets.MyPetsScreen
+import com.upchiapas.kt_template.presentation.features.radar.AlertDetailScreen
 import com.upchiapas.kt_template.presentation.features.radar.RadarListScreen
 
 @Composable
@@ -180,15 +181,18 @@ fun AppNavGraph(
             )
         }
 
+        composable<Screen.LostAlertDetail> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.LostAlertDetail>()
+            AlertDetailScreen(
+                alertId = args.alertId,
+                onNavigateBack = { navController.popBackStack() },
+            )
+        }
+
         // Placeholders para futuros módulos y DeepLinks
         composable<Screen.AdoptionsList> { backStackEntry ->
             val args = backStackEntry.toRoute<Screen.AdoptionsList>()
             EmptyStateView(message = "Módulo de Adopciones (ID: ${args.adoptionId ?: "Todas"})")
-        }
-
-        composable<Screen.LostAlertDetail> { backStackEntry ->
-            val args = backStackEntry.toRoute<Screen.LostAlertDetail>()
-            EmptyStateView(message = "Detalle de Alerta de Extravío ID: ${args.alertId}")
         }
     }
 }
