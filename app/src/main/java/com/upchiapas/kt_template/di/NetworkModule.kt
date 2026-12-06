@@ -1,10 +1,13 @@
 package com.upchiapas.kt_template.di
 
 import com.upchiapas.kt_template.data.remote.api.AuthApiService
+import com.upchiapas.kt_template.data.remote.api.DeviceApiService
 import com.upchiapas.kt_template.data.remote.interceptor.AuthInterceptor
 import com.upchiapas.kt_template.data.remote.interceptor.UnauthorizedInterceptor
 import com.upchiapas.kt_template.data.repository.AuthRepositoryImpl
+import com.upchiapas.kt_template.data.repository.DeviceTokenRepositoryImpl
 import com.upchiapas.kt_template.domain.repository.AuthRepository
+import com.upchiapas.kt_template.domain.repository.DeviceTokenRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -27,6 +30,12 @@ abstract class NetworkModule {
     abstract fun bindAuthRepository(
         authRepositoryImpl: AuthRepositoryImpl
     ): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDeviceTokenRepository(
+        deviceTokenRepositoryImpl: DeviceTokenRepositoryImpl
+    ): DeviceTokenRepository
 
     companion object {
 
@@ -78,6 +87,14 @@ abstract class NetworkModule {
             retrofit: Retrofit
         ): AuthApiService {
             return retrofit.create(AuthApiService::class.java)
+        }
+
+        @Provides
+        @Singleton
+        fun provideDeviceApiService(
+            retrofit: Retrofit
+        ): DeviceApiService {
+            return retrofit.create(DeviceApiService::class.java)
         }
     }
 }

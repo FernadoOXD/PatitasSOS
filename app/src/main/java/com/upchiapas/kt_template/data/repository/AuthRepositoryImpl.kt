@@ -10,14 +10,18 @@ import com.upchiapas.kt_template.domain.model.User
 import com.upchiapas.kt_template.domain.model.UserRole
 import com.upchiapas.kt_template.domain.model.UserSession
 import com.upchiapas.kt_template.domain.repository.AuthRepository
+import com.upchiapas.kt_template.domain.repository.DeviceTokenRepository
 import com.upchiapas.kt_template.domain.repository.SessionManager
 import com.upchiapas.kt_template.domain.util.Resource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authApiService: AuthApiService,
     private val sessionManager: SessionManager,
+    private val deviceTokenRepository: DeviceTokenRepository,
     private val json: Json,
 ) : AuthRepository {
 
@@ -28,6 +32,13 @@ class AuthRepositoryImpl @Inject constructor(
         }
         if (result is Resource.Success) {
             sessionManager.saveSession(result.data)
+            withContext(Dispatchers.IO) {
+                try {
+                    deviceTokenRepository.syncCurrentDeviceToken()
+                } catch (e: Exception) {
+                    // No bloquear el login si falla el registro del dispositivo
+                }
+            }
         }
         return result
     }
@@ -51,6 +62,13 @@ class AuthRepositoryImpl @Inject constructor(
         }
         if (result is Resource.Success) {
             sessionManager.saveSession(result.data)
+            withContext(Dispatchers.IO) {
+                try {
+                    deviceTokenRepository.syncCurrentDeviceToken()
+                } catch (e: Exception) {
+                    // No bloquear el registro si falla el registro del dispositivo
+                }
+            }
         }
         return result
     }
