@@ -19,7 +19,7 @@ import javax.inject.Inject
 class PetsViewModel @Inject constructor(
     private val getMyPetsUseCase: GetMyPetsUseCase,
     private val createPetWithPhotoUseCase: CreatePetWithPhotoUseCase,
-    private val cameraCaptureSource: CameraCaptureSource,
+    val cameraCaptureSource: CameraCaptureSource,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PetsUiState())

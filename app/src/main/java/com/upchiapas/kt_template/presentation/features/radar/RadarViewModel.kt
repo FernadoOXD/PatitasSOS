@@ -30,7 +30,7 @@ class RadarViewModel @Inject constructor(
     private val reportSightingUseCase: ReportSightingUseCase,
     private val resolveLostAlertUseCase: ResolveLostAlertUseCase,
     private val locationTrackerSource: LocationTrackerSource,
-    private val cameraCaptureSource: CameraCaptureSource,
+    val cameraCaptureSource: CameraCaptureSource,
     private val sessionManager: SessionManager,
 ) : ViewModel() {
 

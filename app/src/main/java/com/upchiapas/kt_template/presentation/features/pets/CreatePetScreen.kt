@@ -53,7 +53,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.upchiapas.kt_template.data.hardware.CameraXCaptureImpl
 import com.upchiapas.kt_template.domain.model.PetSpecies
+import com.upchiapas.kt_template.presentation.components.CameraPreviewCapture
 import com.upchiapas.kt_template.presentation.components.PermissionHandler
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,6 +114,8 @@ fun CreatePetScreen(
             modifier = Modifier.padding(innerPadding),
         )
     }
+
+    CameraPreviewCapture(cameraCaptureImpl = viewModel.cameraCaptureSource as CameraXCaptureImpl)
 }
 
 @Composable

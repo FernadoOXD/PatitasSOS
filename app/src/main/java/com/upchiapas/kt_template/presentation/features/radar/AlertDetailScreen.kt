@@ -55,9 +55,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.upchiapas.kt_template.data.hardware.CameraXCaptureImpl
 import com.upchiapas.kt_template.domain.model.AlertStatus
 import com.upchiapas.kt_template.domain.model.LostAlert
 import com.upchiapas.kt_template.domain.model.Sighting
+import com.upchiapas.kt_template.presentation.components.CameraPreviewCapture
 import com.upchiapas.kt_template.presentation.components.EmptyStateView
 import com.upchiapas.kt_template.presentation.components.ErrorRetryView
 import com.upchiapas.kt_template.presentation.components.LoadingView
@@ -195,6 +197,8 @@ fun AlertDetailScreen(
             }
         }
     }
+
+    CameraPreviewCapture(cameraCaptureImpl = viewModel.cameraCaptureSource as CameraXCaptureImpl)
 }
 
 @Composable
