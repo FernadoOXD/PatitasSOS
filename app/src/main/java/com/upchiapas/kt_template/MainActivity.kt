@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.upchiapas.kt_template.data.fcm.PatitasFirebaseMessagingService
 import com.upchiapas.kt_template.domain.repository.SessionManager
 import com.upchiapas.kt_template.presentation.navigation.AppNavGraph
 import com.upchiapas.kt_template.ui.theme.Kt_templateTheme
@@ -53,7 +54,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun extractIntentExtras(intent: Intent?) {
-        targetRouteState = intent?.getStringExtra("targetRoute")
-        resourceIdState = intent?.getStringExtra("resourceId")
+        targetRouteState = intent?.getStringExtra(PatitasFirebaseMessagingService.EXTRA_TARGET_ROUTE)
+        resourceIdState = intent?.getStringExtra(PatitasFirebaseMessagingService.EXTRA_RESOURCE_ID)
     }
 }

@@ -3,6 +3,9 @@ package com.upchiapas.kt_template.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -33,6 +36,7 @@ fun AppNavGraph(
     resourceId: String? = null,
 ) {
     val session by sessionManager.sessionFlow.collectAsStateWithLifecycle(initialValue = null)
+    var deepLinkProcessed by remember { mutableStateOf(false) }
 
     // Escucha de unauthorizedEvents
     LaunchedEffect(Unit) {
@@ -46,12 +50,25 @@ fun AppNavGraph(
     // Redirección por sesión / DeepLink de notificaciones FCM
     LaunchedEffect(session, targetRoute, resourceId) {
         val currentSession = session
-        if (currentSession != null) {
+        if (currentSession != null && !deepLinkProcessed) {
             if (!targetRoute.isNullOrBlank()) {
                 when (targetRoute) {
-                    "adoptions_list" -> navController.navigate(Screen.AdoptionsList(resourceId))
-                    "medical_card" -> if (resourceId != null) navController.navigate(Screen.MedicalCard(resourceId))
-                    "lost_alert_detail" -> if (resourceId != null) navController.navigate(Screen.LostAlertDetail(resourceId))
+                    "adoptions_list" -> {
+                        navController.navigate(Screen.AdoptionsList(resourceId))
+                        deepLinkProcessed = true
+                    }
+                    "medical_card" -> {
+                        if (resourceId != null) {
+                            navController.navigate(Screen.MedicalCard(resourceId))
+                            deepLinkProcessed = true
+                        }
+                    }
+                    "lost_alert_detail" -> {
+                        if (resourceId != null) {
+                            navController.navigate(Screen.LostAlertDetail(resourceId))
+                            deepLinkProcessed = true
+                        }
+                    }
                 }
             } else {
                 val startScreen = when (currentSession.user.role) {

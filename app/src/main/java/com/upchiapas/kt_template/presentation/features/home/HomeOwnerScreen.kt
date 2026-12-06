@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.upchiapas.kt_template.presentation.components.NotificationPermissionRequester
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +60,8 @@ fun HomeOwnerScreen(
             )
         },
     ) { innerPadding ->
+        NotificationPermissionRequester()
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
