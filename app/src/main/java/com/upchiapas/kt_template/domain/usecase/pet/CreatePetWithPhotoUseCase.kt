@@ -2,6 +2,7 @@ package com.upchiapas.kt_template.domain.usecase.pet
 
 import com.upchiapas.kt_template.domain.model.Pet
 import com.upchiapas.kt_template.domain.model.PetSpecies
+import com.upchiapas.kt_template.domain.model.PetStatus
 import com.upchiapas.kt_template.domain.repository.PetRepository
 import com.upchiapas.kt_template.domain.util.Resource
 import java.io.File
@@ -17,6 +18,7 @@ class CreatePetWithPhotoUseCase @Inject constructor(
         ageMonths: Int,
         description: String,
         photoFile: File?,
+        status: PetStatus = PetStatus.CON_DUENO,
     ): Resource<Pet> {
         val trimmedName = name.trim()
         val trimmedBreed = breed.trim()
@@ -41,6 +43,7 @@ class CreatePetWithPhotoUseCase @Inject constructor(
             ageMonths = ageMonths,
             description = description.trim(),
             photoFile = photoFile,
+            status = status,
         )
     }
 }

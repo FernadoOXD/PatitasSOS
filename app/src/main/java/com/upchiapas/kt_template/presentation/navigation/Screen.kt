@@ -22,7 +22,7 @@ sealed interface Screen {
     data object PetsList : Screen
 
     @Serializable
-    data object CreatePet : Screen
+    data class CreatePet(val initialStatus: String? = null) : Screen
 
     @Serializable
     data class AdoptionsList(val adoptionId: String? = null) : Screen

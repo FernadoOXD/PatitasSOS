@@ -20,6 +20,7 @@ interface PetApiService {
         @Part("breed") breed: RequestBody,
         @Part("ageMonths") ageMonths: RequestBody,
         @Part("description") description: RequestBody,
+        @Part("status") status: RequestBody,
     ): Response<PetDto>
 
     @GET("api/v1/pets")

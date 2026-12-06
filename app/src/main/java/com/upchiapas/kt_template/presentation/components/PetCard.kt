@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MedicalInformation
+import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,6 +39,8 @@ fun PetCard(
     onMedicalCardClick: (String) -> Unit,
     onReportLostClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRequestAdoptionClick: ((String) -> Unit)? = null,
+    showOwnerActions: Boolean = true,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -89,36 +93,52 @@ fun PetCard(
                 )
             }
 
+            if (showOwnerActions || onRequestAdoptionClick != null) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                OutlinedButton(
-                    onClick = { onMedicalCardClick(pet.id) },
-                    modifier = Modifier.padding(end = 8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.MedicalInformation,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Cartilla Médica", style = MaterialTheme.typography.labelMedium)
+                if (showOwnerActions) {
+                    OutlinedButton(
+                        onClick = { onMedicalCardClick(pet.id) },
+                        modifier = Modifier.padding(end = 8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.MedicalInformation,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Cartilla Médica", style = MaterialTheme.typography.labelMedium)
+                    }
+
+                    OutlinedButton(
+                        onClick = { onReportLostClick(pet.id) },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Warning,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Reportar Extravío", style = MaterialTheme.typography.labelMedium)
+                    }
                 }
 
-                OutlinedButton(
-                    onClick = { onReportLostClick(pet.id) },
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Warning,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Reportar Extravío", style = MaterialTheme.typography.labelMedium)
+                if (onRequestAdoptionClick != null) {
+                    Button(onClick = { onRequestAdoptionClick(pet.id) }) {
+                        Icon(
+                            imageVector = Icons.Outlined.VolunteerActivism,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Solicitar Adopción", style = MaterialTheme.typography.labelMedium)
+                    }
                 }
+            }
             }
         }
     }

@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.upchiapas.kt_template.domain.hardware.CameraCaptureSource
 import com.upchiapas.kt_template.domain.model.PetSpecies
+import com.upchiapas.kt_template.domain.model.PetStatus
+import com.upchiapas.kt_template.domain.model.UserRole
+import com.upchiapas.kt_template.domain.repository.SessionManager
 import com.upchiapas.kt_template.domain.usecase.pet.CreatePetWithPhotoUseCase
 import com.upchiapas.kt_template.domain.usecase.pet.GetMyPetsUseCase
 import com.upchiapas.kt_template.domain.util.Resource
@@ -11,6 +14,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -19,6 +23,7 @@ import javax.inject.Inject
 class PetsViewModel @Inject constructor(
     private val getMyPetsUseCase: GetMyPetsUseCase,
     private val createPetWithPhotoUseCase: CreatePetWithPhotoUseCase,
+    private val sessionManager: SessionManager,
     val cameraCaptureSource: CameraCaptureSource,
 ) : ViewModel() {
 
@@ -27,6 +32,15 @@ class PetsViewModel @Inject constructor(
 
     init {
         loadMyPets()
+        viewModelScope.launch {
+            val role = sessionManager.sessionFlow.firstOrNull()?.user?.role
+            _uiState.update { state ->
+                state.copy(
+                    currentUserRole = role,
+                    selectedStatus = resolveStatus(role, state.selectedStatus),
+                )
+            }
+        }
     }
 
     fun loadMyPets() {
@@ -70,6 +84,26 @@ class PetsViewModel @Inject constructor(
         }
     }
 
+    fun configureInitialStatus(statusName: String?) {
+        val requested = statusName
+            ?.let { runCatching { PetStatus.valueOf(it) }.getOrNull() }
+            ?: PetStatus.CON_DUENO
+        _uiState.update { state ->
+            state.copy(selectedStatus = resolveStatus(state.currentUserRole, requested))
+        }
+    }
+
+    fun selectStatus(status: PetStatus) {
+        val role = _uiState.value.currentUserRole
+        if (status !in allowedStatuses(role)) {
+            _uiState.update {
+                it.copy(createError = "Tu rol solo puede registrar mascotas con dueño")
+            }
+            return
+        }
+        _uiState.update { it.copy(selectedStatus = status, createError = null) }
+    }
+
     fun createPet(
         name: String,
         species: PetSpecies,
@@ -77,8 +111,17 @@ class PetsViewModel @Inject constructor(
         ageMonths: Int,
         description: String,
     ) {
+        val role = _uiState.value.currentUserRole
+        val status = resolveStatus(role, _uiState.value.selectedStatus)
+        if (status == PetStatus.DISPONIBLE_ADOPCION && role != UserRole.VETERINARIO_REFUGIO) {
+            _uiState.update {
+                it.copy(createError = "Solo un refugio puede publicar mascotas en adopción")
+            }
+            return
+        }
+
         viewModelScope.launch {
-            _uiState.update { it.copy(isCreating = true, createError = null) }
+            _uiState.update { it.copy(isCreating = true, createError = null, selectedStatus = status) }
             val photoFile = _uiState.value.capturedPhotoFile
             val result = createPetWithPhotoUseCase(
                 name = name,
@@ -87,6 +130,7 @@ class PetsViewModel @Inject constructor(
                 ageMonths = ageMonths,
                 description = description,
                 photoFile = photoFile,
+                status = status,
             )
             when (result) {
                 is Resource.Success -> {
@@ -112,6 +156,20 @@ class PetsViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun allowedStatuses(role: UserRole?): Set<PetStatus> {
+        return when (role) {
+            UserRole.VETERINARIO_REFUGIO -> setOf(
+                PetStatus.CON_DUENO,
+                PetStatus.DISPONIBLE_ADOPCION,
+            )
+            else -> setOf(PetStatus.CON_DUENO)
+        }
+    }
+
+    private fun resolveStatus(role: UserRole?, requested: PetStatus): PetStatus {
+        return if (requested in allowedStatuses(role)) requested else PetStatus.CON_DUENO
     }
 
     fun resetCreateState() {

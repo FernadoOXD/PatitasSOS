@@ -1,6 +1,8 @@
 package com.upchiapas.kt_template.presentation.features.pets
 
 import com.upchiapas.kt_template.domain.model.Pet
+import com.upchiapas.kt_template.domain.model.PetStatus
+import com.upchiapas.kt_template.domain.model.UserRole
 import java.io.File
 
 data class PetsUiState(
@@ -11,4 +13,6 @@ data class PetsUiState(
     val isCreateSuccess: Boolean = false,
     val createError: String? = null,
     val capturedPhotoFile: File? = null,
+    val currentUserRole: UserRole? = null,
+    val selectedStatus: PetStatus = PetStatus.CON_DUENO,
 )

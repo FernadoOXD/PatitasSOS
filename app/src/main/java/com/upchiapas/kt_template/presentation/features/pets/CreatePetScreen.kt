@@ -55,6 +55,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.upchiapas.kt_template.data.hardware.CameraXCaptureImpl
 import com.upchiapas.kt_template.domain.model.PetSpecies
+import com.upchiapas.kt_template.domain.model.PetStatus
+import com.upchiapas.kt_template.domain.model.UserRole
 import com.upchiapas.kt_template.presentation.components.CameraPreviewCapture
 import com.upchiapas.kt_template.presentation.components.PermissionHandler
 
@@ -63,10 +65,15 @@ import com.upchiapas.kt_template.presentation.components.PermissionHandler
 fun CreatePetScreen(
     onPetCreated: () -> Unit,
     onNavigateBack: () -> Unit,
+    initialStatus: String? = null,
     viewModel: PetsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var requestCameraPermission by remember { mutableStateOf(false) }
+
+    LaunchedEffect(initialStatus, uiState.currentUserRole) {
+        viewModel.configureInitialStatus(initialStatus)
+    }
 
     LaunchedEffect(uiState.isCreateSuccess) {
         if (uiState.isCreateSuccess) {
@@ -108,6 +115,7 @@ fun CreatePetScreen(
         CreatePetContent(
             uiState = uiState,
             onRequestCamera = { requestCameraPermission = true },
+            onStatusSelected = viewModel::selectStatus,
             onSubmitPet = { name, species, breed, ageMonths, description ->
                 viewModel.createPet(name, species, breed, ageMonths, description)
             },
@@ -122,6 +130,7 @@ fun CreatePetScreen(
 fun CreatePetContent(
     uiState: PetsUiState,
     onRequestCamera: () -> Unit,
+    onStatusSelected: (PetStatus) -> Unit,
     onSubmitPet: (String, PetSpecies, String, Int, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -294,6 +303,41 @@ fun CreatePetContent(
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        when (uiState.currentUserRole) {
+            UserRole.VETERINARIO_REFUGIO -> {
+                Text(
+                    text = "Estado de la mascota:",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Column(modifier = Modifier.fillMaxWidth().selectableGroup()) {
+                    StatusOption(
+                        label = "Con dueño",
+                        selected = uiState.selectedStatus == PetStatus.CON_DUENO,
+                        enabled = !uiState.isCreating,
+                        onClick = { onStatusSelected(PetStatus.CON_DUENO) },
+                    )
+                    StatusOption(
+                        label = "Disponible para adopción",
+                        selected = uiState.selectedStatus == PetStatus.DISPONIBLE_ADOPCION,
+                        enabled = !uiState.isCreating,
+                        onClick = { onStatusSelected(PetStatus.DISPONIBLE_ADOPCION) },
+                    )
+                }
+            }
+            UserRole.DUENO_ADOPTANTE -> {
+                Text(
+                    text = "Se registrará como mascota con dueño.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            null -> Unit
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
         OutlinedTextField(
             value = description,
             onValueChange = { description = it },
@@ -311,7 +355,7 @@ fun CreatePetContent(
                 val age = ageMonthsText.toIntOrNull() ?: 0
                 onSubmitPet(name, selectedSpecies, breed, age, description)
             },
-            enabled = !uiState.isCreating,
+            enabled = !uiState.isCreating && uiState.currentUserRole != null,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
@@ -325,5 +369,33 @@ fun CreatePetContent(
                 Text("Registrar Mascota")
             }
         }
+    }
+}
+
+@Composable
+private fun StatusOption(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                onClick = onClick,
+                role = Role.RadioButton,
+            )
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(start = 4.dp),
+        )
     }
 }

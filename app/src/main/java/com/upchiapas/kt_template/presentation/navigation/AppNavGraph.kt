@@ -15,7 +15,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.upchiapas.kt_template.domain.model.UserRole
 import com.upchiapas.kt_template.domain.repository.SessionManager
-import com.upchiapas.kt_template.presentation.components.EmptyStateView
+import com.upchiapas.kt_template.domain.model.PetStatus
+import com.upchiapas.kt_template.presentation.features.adoptions.AdoptionCatalogScreen
+import com.upchiapas.kt_template.presentation.features.adoptions.AdoptionRequestsScreen
 import com.upchiapas.kt_template.presentation.features.auth.LoginScreen
 import com.upchiapas.kt_template.presentation.features.auth.RegisterScreen
 import com.upchiapas.kt_template.presentation.features.contact.ContactScreen
@@ -167,15 +169,17 @@ fun AppNavGraph(
         // Módulo de Mascotas
         composable<Screen.PetsList> {
             MyPetsScreen(
-                onNavigateToCreatePet = { navController.navigate(Screen.CreatePet) },
+                onNavigateToCreatePet = { navController.navigate(Screen.CreatePet()) },
                 onNavigateToMedicalCard = { petId -> navController.navigate(Screen.MedicalCard(petId)) },
                 onNavigateToReportLost = { _ -> navController.navigate(Screen.RadarList) },
                 onNavigateBack = { navController.popBackStack() },
             )
         }
 
-        composable<Screen.CreatePet> {
+        composable<Screen.CreatePet> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.CreatePet>()
             CreatePetScreen(
+                initialStatus = args.initialStatus,
                 onPetCreated = { navController.popBackStack() },
                 onNavigateBack = { navController.popBackStack() },
             )
@@ -206,10 +210,25 @@ fun AppNavGraph(
             )
         }
 
-        // Placeholders para futuros módulos y DeepLinks
         composable<Screen.AdoptionsList> { backStackEntry ->
             val args = backStackEntry.toRoute<Screen.AdoptionsList>()
-            EmptyStateView(message = "Módulo de Adopciones (ID: ${args.adoptionId ?: "Todas"})")
+            val isShelter = session?.user?.role == UserRole.VETERINARIO_REFUGIO
+            if (isShelter) {
+                AdoptionRequestsScreen(
+                    highlightedAdoptionId = args.adoptionId,
+                    onNavigateToPublishPet = {
+                        navController.navigate(
+                            Screen.CreatePet(initialStatus = PetStatus.DISPONIBLE_ADOPCION.name),
+                        )
+                    },
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            } else {
+                AdoptionCatalogScreen(
+                    highlightedAdoptionId = args.adoptionId,
+                    onNavigateBack = { navController.popBackStack() },
+                )
+            }
         }
     }
 }
