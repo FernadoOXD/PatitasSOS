@@ -13,15 +13,15 @@ fun LostAlertDto.toDomain(): LostAlert {
     return LostAlert(
         id = id,
         petId = petId,
-        petName = petName,
-        petPhotoUrl = petPhotoUrl,
-        petSpecies = petSpecies,
+        petName = pet?.name?.takeIf { it.isNotBlank() } ?: petName ?: "Mascota",
+        petPhotoUrl = pet?.photoUrl?.takeIf { it.isNotBlank() } ?: petPhotoUrl ?: "",
+        petSpecies = pet?.species?.takeIf { it.isNotBlank() } ?: petSpecies ?: "OTRO",
         reporterId = reporterId,
         latitude = latitude,
         longitude = longitude,
         lastSeenReference = lastSeenReference,
         status = domainStatus,
-        sightingsCount = sightingsCount,
+        sightingsCount = sightingsCount ?: count?.sightings ?: 0,
         createdAt = createdAt,
     )
 }
@@ -31,7 +31,7 @@ fun SightingDto.toDomain(): Sighting {
         id = id,
         alertId = alertId,
         observerId = observerId,
-        observerName = observerName,
+        observerName = observer?.fullName?.takeIf { it.isNotBlank() } ?: observerName ?: "Usuario",
         latitude = latitude,
         longitude = longitude,
         photoUrl = photoUrl,
