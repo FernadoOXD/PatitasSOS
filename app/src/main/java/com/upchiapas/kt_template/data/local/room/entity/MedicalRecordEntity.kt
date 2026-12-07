@@ -8,6 +8,7 @@ data class MedicalRecordEntity(
     @PrimaryKey val id: String,
     val petId: String,
     val vetId: String,
+    val vetName: String? = null,
     val recordType: String,
     val title: String,
     val diagnosis: String,

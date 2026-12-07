@@ -22,6 +22,6 @@ fun PetDto.toDomain(): Pet {
         photoUrl = photoUrl,
         status = domainStatus,
         ownerId = ownerId,
-        ownerName = ownerName,
+        ownerName = owner?.fullName?.takeIf { it.isNotBlank() } ?: ownerName?.takeIf { it.isNotBlank() },
     )
 }

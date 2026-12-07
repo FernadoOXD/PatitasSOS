@@ -125,16 +125,14 @@ fun IncomingAdoptionCard(
 
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "Solicitante: ${adoption.applicantName ?: "Sin nombre"}",
+                text = "Solicitante: ${adoption.applicantName?.takeIf { it.isNotBlank() } ?: "Sin nombre"}",
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (!adoption.applicantPhone.isNullOrBlank()) {
-                Text(
-                    text = "Teléfono: ${adoption.applicantPhone}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = "Teléfono: ${adoption.applicantPhone?.takeIf { it.isNotBlank() } ?: "No especificado"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 text = "Vivienda: ${adoption.housingType}",
                 style = MaterialTheme.typography.bodyMedium,

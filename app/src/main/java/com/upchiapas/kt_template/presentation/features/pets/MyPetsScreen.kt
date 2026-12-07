@@ -1,23 +1,31 @@
 package com.upchiapas.kt_template.presentation.features.pets
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -39,6 +47,18 @@ fun MyPetsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isVet = uiState.currentUserRole == UserRole.VETERINARIO_REFUGIO
+    var searchQuery by remember { mutableStateOf("") }
+    val filteredPets = remember(uiState.pets, searchQuery, isVet) {
+        if (!isVet || searchQuery.isBlank()) {
+            uiState.pets
+        } else {
+            val query = searchQuery.trim()
+            uiState.pets.filter { pet ->
+                pet.name.contains(query, ignoreCase = true) ||
+                    (pet.ownerName?.contains(query, ignoreCase = true) == true)
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -82,22 +102,61 @@ fun MyPetsScreen(
                 )
             }
             else -> {
-                LazyColumn(
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    items(
-                        items = uiState.pets,
-                        key = { it.id },
-                    ) { pet ->
-                        PetCard(
-                            pet = pet,
-                            onMedicalCardClick = onNavigateToMedicalCard,
-                            onReportLostClick = onNavigateToReportLost,
+                    if (isVet) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            label = { Text("Buscar paciente o dueño") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = null,
+                                )
+                            },
+                            trailingIcon = {
+                                if (searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Limpiar búsqueda",
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                         )
+                    }
+
+                    if (filteredPets.isEmpty()) {
+                        EmptyStateView(
+                            message = "No se encontraron pacientes que coincidan con \"$searchQuery\".",
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            items(
+                                items = filteredPets,
+                                key = { it.id },
+                            ) { pet ->
+                                PetCard(
+                                    pet = pet,
+                                    onMedicalCardClick = onNavigateToMedicalCard,
+                                    onReportLostClick = onNavigateToReportLost,
+                                    showOwnerName = isVet,
+                                )
+                            }
+                        }
                     }
                 }
             }

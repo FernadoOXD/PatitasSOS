@@ -187,9 +187,9 @@ fun AppNavGraph(
 
         // Cartilla Médica Online
         composable<Screen.MedicalCard> { backStackEntry ->
-            val args = backStackEntry.toRoute<Screen.MedicalCard>()
+            val args = runCatching { backStackEntry.toRoute<Screen.MedicalCard>() }.getOrNull()
             MedicalCardScreen(
-                petId = args.petId,
+                petId = args?.petId.orEmpty(),
                 onNavigateBack = { navController.popBackStack() },
             )
         }

@@ -42,11 +42,19 @@ class MediaRecorderAudioImpl @Inject constructor(
             val file = File.createTempFile("voice_note_", ".m4a", context.cacheDir)
             outputFile = file
 
-            val mediaRecorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                MediaRecorder(context)
-            } else {
-                @Suppress("DEPRECATION")
-                MediaRecorder()
+            val mediaRecorder = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    MediaRecorder(context)
+                } else {
+                    @Suppress("DEPRECATION")
+                    MediaRecorder()
+                }
+            }.getOrElse { error ->
+                releaseRecorder()
+                return Resource.Error(
+                    error.localizedMessage ?: "No se pudo inicializar el micrófono del dispositivo",
+                    error,
+                )
             }
 
             mediaRecorder.apply {
@@ -64,6 +72,12 @@ class MediaRecorderAudioImpl @Inject constructor(
 
             startTimer()
             Resource.Success(Unit)
+        } catch (e: IllegalStateException) {
+            releaseRecorder()
+            Resource.Error(e.localizedMessage ?: "Estado inválido al iniciar la grabación", e)
+        } catch (e: RuntimeException) {
+            releaseRecorder()
+            Resource.Error(e.localizedMessage ?: "Error de hardware al iniciar la grabación", e)
         } catch (e: Exception) {
             releaseRecorder()
             Resource.Error(e.localizedMessage ?: "Error al iniciar la grabación de audio", e)
@@ -78,12 +92,20 @@ class MediaRecorderAudioImpl @Inject constructor(
         timerJob = null
 
         return try {
-            recorder?.apply {
-                stop()
-                release()
-            }
+            val currentRecorder = recorder
             recorder = null
             _isRecording.value = false
+
+            runCatching { currentRecorder?.stop() }
+                .onFailure { error ->
+                    runCatching { currentRecorder?.release() }
+                    _elapsedSeconds.value = 0
+                    return Resource.Error(
+                        error.localizedMessage ?: "Error al detener la grabación de audio",
+                        error,
+                    )
+                }
+            runCatching { currentRecorder?.release() }
 
             val file = outputFile
             if ((file != null) && file.exists() && file.length() > 0) {
@@ -91,6 +113,12 @@ class MediaRecorderAudioImpl @Inject constructor(
             } else {
                 Resource.Error("El archivo de audio no se generó correctamente")
             }
+        } catch (e: IllegalStateException) {
+            releaseRecorder()
+            Resource.Error(e.localizedMessage ?: "Estado inválido al detener la grabación", e)
+        } catch (e: RuntimeException) {
+            releaseRecorder()
+            Resource.Error(e.localizedMessage ?: "Error de hardware al detener la grabación", e)
         } catch (e: Exception) {
             releaseRecorder()
             Resource.Error(e.localizedMessage ?: "Error al detener la grabación", e)

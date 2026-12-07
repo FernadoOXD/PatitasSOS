@@ -156,6 +156,7 @@ private fun AvailablePetsTab(
                         onMedicalCardClick = {},
                         onReportLostClick = {},
                         showOwnerActions = false,
+                        showPublisher = true,
                         onRequestAdoptionClick = { onRequestAdoption(pet) },
                     )
                 }

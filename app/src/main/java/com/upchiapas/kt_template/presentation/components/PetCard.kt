@@ -41,6 +41,8 @@ fun PetCard(
     modifier: Modifier = Modifier,
     onRequestAdoptionClick: ((String) -> Unit)? = null,
     showOwnerActions: Boolean = true,
+    showPublisher: Boolean = false,
+    showOwnerName: Boolean = false,
 ) {
     Card(
         onClick = { onMedicalCardClick(pet.id) },
@@ -82,6 +84,24 @@ fun PetCard(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     StatusBadge(status = pet.status)
+
+                    if (showPublisher) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Publicado por: ${pet.ownerName?.takeIf { it.isNotBlank() } ?: "Refugio autorizado"}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+
+                    if (showOwnerName) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Dueño: ${pet.ownerName?.takeIf { it.isNotBlank() } ?: "Propietario registrado"}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
 

@@ -14,11 +14,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.CloudOff
@@ -140,9 +138,14 @@ fun MedicalCardScreen(
                 }
             }
 
-            if (uiState.isLoading) {
+            if (petId.isBlank()) {
+                ErrorRetryView(
+                    message = uiState.errorMessage ?: "Identificador de mascota inválido",
+                    onRetry = onNavigateBack,
+                )
+            } else if (uiState.isLoading) {
                 LoadingView()
-            } else if (uiState.errorMessage != null && uiState.records.isEmpty()) {
+            } else if (uiState.errorMessage != null && uiState.records.isEmpty() && uiState.createError == null) {
                 ErrorRetryView(
                     message = uiState.errorMessage ?: "Error al cargar la cartilla médica",
                     onRetry = { viewModel.loadRecords(petId) },
@@ -217,6 +220,11 @@ fun MedicalRecordItemCard(record: MedicalRecord) {
                 text = "Fecha: ${record.createdAt}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "Atendido por: ${record.vetName?.takeIf { it.isNotBlank() } ?: "Veterinario certificado"}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary,
             )
 
             if (!record.nextDoseDate.isNullOrBlank()) {
@@ -293,8 +301,7 @@ fun NewMedicalRecordForm(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(16.dp),
         ) {
             Text(
                 text = "Nueva Nota Médica (Sólo Veterinarios)",

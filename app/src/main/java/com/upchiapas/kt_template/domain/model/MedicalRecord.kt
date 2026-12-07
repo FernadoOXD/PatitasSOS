@@ -10,6 +10,7 @@ data class MedicalRecord(
     val id: String,
     val petId: String,
     val vetId: String,
+    val vetName: String? = null,
     val recordType: MedicalRecordType,
     val title: String,
     val diagnosis: String,

@@ -48,7 +48,17 @@ class MedicalCardViewModel @Inject constructor(
     }
 
     fun loadRecords(petId: String) {
+        if (petId.isBlank()) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    errorMessage = "Identificador de mascota inválido",
+                )
+            }
+            return
+        }
         viewModelScope.launch {
+            _uiState.update { it.copy(errorMessage = null) }
             getPetMedicalRecordsUseCase(petId).collect { result ->
                 when (result) {
                     is Resource.Success -> {
@@ -78,11 +88,16 @@ class MedicalCardViewModel @Inject constructor(
 
     fun startRecording() {
         viewModelScope.launch {
-            _uiState.update { it.copy(createError = null) }
+            _uiState.update { it.copy(createError = null, errorMessage = null) }
             when (val res = audioRecorderSource.startRecording()) {
                 is Resource.Success -> {}
                 is Resource.Error -> {
-                    _uiState.update { it.copy(createError = res.message) }
+                    _uiState.update {
+                        it.copy(
+                            createError = res.message,
+                            errorMessage = res.message,
+                        )
+                    }
                 }
                 is Resource.Loading -> {}
             }
@@ -96,7 +111,12 @@ class MedicalCardViewModel @Inject constructor(
                     _uiState.update { it.copy(recordedVoiceFile = res.data) }
                 }
                 is Resource.Error -> {
-                    _uiState.update { it.copy(createError = res.message) }
+                    _uiState.update {
+                        it.copy(
+                            createError = res.message,
+                            errorMessage = res.message,
+                        )
+                    }
                 }
                 is Resource.Loading -> {}
             }

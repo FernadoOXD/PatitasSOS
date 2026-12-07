@@ -13,6 +13,9 @@ fun MedicalRecordDto.toDomain(): MedicalRecord {
         id = id,
         petId = petId,
         vetId = vetId,
+        vetName = vet?.fullName?.takeIf { it.isNotBlank() }
+            ?: vetName?.takeIf { it.isNotBlank() }
+            ?: "Veterinario certificado",
         recordType = domainType,
         title = title,
         diagnosis = diagnosis,
@@ -28,6 +31,9 @@ fun MedicalRecordDto.toEntity(): MedicalRecordEntity {
         id = id,
         petId = petId,
         vetId = vetId,
+        vetName = vet?.fullName?.takeIf { it.isNotBlank() }
+            ?: vetName?.takeIf { it.isNotBlank() }
+            ?: "Veterinario certificado",
         recordType = recordType,
         title = title,
         diagnosis = diagnosis,
@@ -46,6 +52,7 @@ fun MedicalRecordEntity.toDomain(): MedicalRecord {
         id = id,
         petId = petId,
         vetId = vetId,
+        vetName = vetName?.takeIf { it.isNotBlank() } ?: "Veterinario certificado",
         recordType = domainType,
         title = title,
         diagnosis = diagnosis,
