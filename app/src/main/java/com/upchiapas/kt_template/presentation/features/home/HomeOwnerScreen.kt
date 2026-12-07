@@ -5,17 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.outlined.ContactSupport
 import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.Radar
 import androidx.compose.material.icons.outlined.VolunteerActivism
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,7 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -47,9 +45,7 @@ fun HomeOwnerScreen(
                 title = { Text("Panel Dueño / Adoptante") },
                 actions = {
                     IconButton(
-                        onClick = {
-                            viewModel.logout(onLogout)
-                        },
+                        onClick = { viewModel.logout(onLogout) },
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
@@ -66,63 +62,46 @@ fun HomeOwnerScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Bienvenido a Patitas SOS",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = "Encuentra tu nueva mascota, gestiona tus adopciones y reporta extravíos.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
+            HomeRoleHeaderCard(
+                badgeText = "Dueño / Adoptante",
+                title = "Bienvenido a Patitas SOS",
+                subtitle = "Cuida a tus mascotas, explora adopciones responsables y colabora en el radar comunitario.",
+                badgeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                badgeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
+            HomeActionCard(
+                title = "Mis Mascotas y Cartilla Médica",
+                description = "Consulta tus mascotas, su cartilla médica offline con audio y activa alertas SOS.",
+                icon = Icons.Outlined.Pets,
                 onClick = onNavigateToPets,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.Outlined.Pets, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Mis Mascotas")
-            }
+            )
 
-            Button(
+            HomeActionCard(
+                title = "Explorar Adopciones",
+                description = "Explora mascotas disponibles en adopción y revisa el estado de tus solicitudes.",
+                icon = Icons.Outlined.VolunteerActivism,
                 onClick = onNavigateToAdoptions,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.Outlined.VolunteerActivism, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Explorar Adopciones")
-            }
+            )
 
-            Button(
+            HomeActionCard(
+                title = "Radar de Extravíos SOS",
+                description = "Revisa alertas activas cercanas y reporta avistamientos con cámara y GPS.",
+                icon = Icons.Outlined.Radar,
                 onClick = onNavigateToRadar,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.Outlined.Radar, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Radar de Extravíos")
-            }
+            )
 
-            OutlinedButton(
+            HomeActionCard(
+                title = "Mi Perfil y Contáctame",
+                description = "Soporte API, contacto por correo, llamada o WhatsApp y gestión de sesión.",
+                icon = Icons.AutoMirrored.Outlined.ContactSupport,
                 onClick = onNavigateToContact,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.AutoMirrored.Outlined.ContactSupport, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Soporte / Contáctanos")
-            }
+                accentColor = MaterialTheme.colorScheme.secondary,
+            )
 
             Spacer(modifier = Modifier.weight(1f))
 

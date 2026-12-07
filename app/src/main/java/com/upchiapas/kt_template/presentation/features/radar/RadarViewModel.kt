@@ -87,11 +87,45 @@ class RadarViewModel @Inject constructor(
 
     fun loadAlertDetail(alertId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy(isDetailLoading = true, detailError = null) }
-            val alert = _uiState.value.alerts.find { it.id == alertId }
-            if (alert != null) {
-                _uiState.update { it.copy(selectedAlert = alert) }
+            _uiState.update {
+                it.copy(
+                    isDetailLoading = true,
+                    detailError = null,
+                    selectedAlert = it.selectedAlert?.takeIf { current -> current.id == alertId },
+                )
             }
+
+            var alert = _uiState.value.alerts.find { it.id == alertId }
+            if (alert == null) {
+                when (val alertsResult = getActiveLostAlertsUseCase()) {
+                    is Resource.Success -> {
+                        alert = alertsResult.data.find { it.id == alertId }
+                        _uiState.update { it.copy(alerts = alertsResult.data) }
+                    }
+                    is Resource.Error -> {
+                        _uiState.update {
+                            it.copy(
+                                isDetailLoading = false,
+                                detailError = alertsResult.message,
+                            )
+                        }
+                        return@launch
+                    }
+                    is Resource.Loading -> Unit
+                }
+            }
+
+            if (alert == null) {
+                _uiState.update {
+                    it.copy(
+                        isDetailLoading = false,
+                        detailError = "No se encontró la alerta de extravío.",
+                    )
+                }
+                return@launch
+            }
+
+            _uiState.update { it.copy(selectedAlert = alert) }
             loadSightings(alertId)
         }
     }

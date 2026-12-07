@@ -61,6 +61,12 @@ class PetRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getAllPets(): Resource<List<Pet>> {
+        return safeApiCall(json = json, apiCall = { petApiService.getPets() }) { list ->
+            list.map { it.toDomain() }
+        }
+    }
+
     override suspend fun getAvailablePets(): Resource<List<Pet>> {
         return safeApiCall(json = json, apiCall = { petApiService.getPets(status = "DISPONIBLE_ADOPCION") }) { list ->
             list.map { it.toDomain() }

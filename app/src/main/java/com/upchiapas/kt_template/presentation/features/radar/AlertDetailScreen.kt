@@ -133,14 +133,17 @@ fun AlertDetailScreen(
                 .padding(innerPadding),
         ) {
             val alert = uiState.selectedAlert
-            if ((uiState.isDetailLoading) && alert == null) {
-                LoadingView()
-            } else if ((uiState.detailError != null) && alert == null) {
-                ErrorRetryView(
-                    message = uiState.detailError ?: "Error al cargar la alerta",
-                    onRetry = { viewModel.loadAlertDetail(alertId) },
-                )
-            } else if (alert != null) {
+            when {
+                uiState.isDetailLoading && alert == null -> {
+                    LoadingView()
+                }
+                alert == null -> {
+                    ErrorRetryView(
+                        message = uiState.detailError ?: "No se pudo cargar el detalle de la alerta",
+                        onRetry = { viewModel.loadAlertDetail(alertId) },
+                    )
+                }
+                else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
@@ -193,6 +196,7 @@ fun AlertDetailScreen(
                             SightingItemCard(sighting = sighting)
                         }
                     }
+                }
                 }
             }
         }
@@ -437,7 +441,7 @@ fun ReportSightingFormCard(
                 if (uiState.isReportingSighting) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
                 } else {
-                    Text("Enviar Avistamiento")
+                    Text("Reportar Avistamiento (Cámara + GPS)")
                 }
             }
         }

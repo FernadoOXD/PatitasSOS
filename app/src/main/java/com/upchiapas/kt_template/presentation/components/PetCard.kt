@@ -43,6 +43,7 @@ fun PetCard(
     showOwnerActions: Boolean = true,
 ) {
     Card(
+        onClick = { onMedicalCardClick(pet.id) },
         modifier = modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {

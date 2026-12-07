@@ -19,5 +19,7 @@ interface PetRepository {
 
     suspend fun getMyPets(): Resource<List<Pet>>
 
+    suspend fun getAllPets(): Resource<List<Pet>>
+
     suspend fun getAvailablePets(): Resource<List<Pet>>
 }

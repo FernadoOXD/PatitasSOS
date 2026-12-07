@@ -136,5 +136,7 @@ private class FakeAvailablePetsRepository : PetRepository {
 
     override suspend fun getMyPets(): Resource<List<Pet>> = Resource.Success(emptyList())
 
+    override suspend fun getAllPets(): Resource<List<Pet>> = Resource.Success(emptyList())
+
     override suspend fun getAvailablePets(): Resource<List<Pet>> = Resource.Success(emptyList())
 }

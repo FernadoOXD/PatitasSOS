@@ -5,17 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.outlined.ContactSupport
-import androidx.compose.material.icons.outlined.Pets
+import androidx.compose.material.icons.outlined.MedicalServices
 import androidx.compose.material.icons.outlined.Radar
 import androidx.compose.material.icons.outlined.VolunteerActivism
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,7 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -47,9 +45,7 @@ fun HomeVetScreen(
                 title = { Text("Panel Veterinario / Refugio") },
                 actions = {
                     IconButton(
-                        onClick = {
-                            viewModel.logout(onLogout)
-                        },
+                        onClick = { viewModel.logout(onLogout) },
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
@@ -66,63 +62,48 @@ fun HomeVetScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "Bienvenido, Veterinario/Refugio",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = "Gestiona fichas médicas, refugios y alertas sanitarias.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
+            HomeRoleHeaderCard(
+                badgeText = "Clínica Veterinaria / Refugio",
+                title = "Gestión Operativa y Clínica",
+                subtitle = "Administra adopciones del refugio, atiende pacientes registrados y supervisa alertas.",
+                badgeContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                badgeContentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = onNavigateToPets,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.Outlined.Pets, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Gestión de Mascotas")
-            }
-
-            Button(
+            HomeActionCard(
+                title = "Gestión de Adopciones (Refugio)",
+                description = "Dictamina solicitudes (Aprobar / Rechazar) y publica mascotas en adopción con CameraX.",
+                icon = Icons.Outlined.VolunteerActivism,
                 onClick = onNavigateToAdoptions,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.Outlined.VolunteerActivism, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Solicitudes de Adopción")
-            }
+                accentColor = MaterialTheme.colorScheme.tertiary,
+            )
 
-            Button(
+            HomeActionCard(
+                title = "Pacientes y Control Clínico",
+                description = "Atiende mascotas del refugio o de dueños y registra consultas/vacunas con nota de voz.",
+                icon = Icons.Outlined.MedicalServices,
+                onClick = onNavigateToPets,
+                accentColor = MaterialTheme.colorScheme.primary,
+            )
+
+            HomeActionCard(
+                title = "Radar Comunitario",
+                description = "Supervisa alertas de extravío activas y avistamientos reportados por la comunidad.",
+                icon = Icons.Outlined.Radar,
                 onClick = onNavigateToRadar,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.Outlined.Radar, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Radar de Extravíos")
-            }
+            )
 
-            OutlinedButton(
+            HomeActionCard(
+                title = "Mi Perfil y Contáctame",
+                description = "Soporte API, canales de contacto directo y administración de sesión.",
+                icon = Icons.AutoMirrored.Outlined.ContactSupport,
                 onClick = onNavigateToContact,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Icon(imageVector = Icons.AutoMirrored.Outlined.ContactSupport, contentDescription = null)
-                Spacer(modifier = Modifier.padding(start = 8.dp))
-                Text("Soporte / Contáctanos")
-            }
+                accentColor = MaterialTheme.colorScheme.secondary,
+            )
 
             Spacer(modifier = Modifier.weight(1f))
 

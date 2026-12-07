@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.upchiapas.kt_template.domain.model.UserRole
 import com.upchiapas.kt_template.presentation.components.EmptyStateView
 import com.upchiapas.kt_template.presentation.components.ErrorRetryView
 import com.upchiapas.kt_template.presentation.components.LoadingView
@@ -37,11 +38,12 @@ fun MyPetsScreen(
     viewModel: PetsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isVet = uiState.currentUserRole == UserRole.VETERINARIO_REFUGIO
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Mis Mascotas") },
+                title = { Text(if (isVet) "Pacientes Registrados" else "Mis Mascotas") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -64,14 +66,18 @@ fun MyPetsScreen(
             }
             uiState.errorMessage != null -> {
                 ErrorRetryView(
-                    message = uiState.errorMessage ?: "Error al cargar tus mascotas",
+                    message = uiState.errorMessage ?: "Error al cargar las mascotas",
                     onRetry = { viewModel.loadMyPets() },
                     modifier = Modifier.padding(innerPadding),
                 )
             }
             uiState.pets.isEmpty() -> {
                 EmptyStateView(
-                    message = "No tienes mascotas registradas todavía. ¡Haz clic en el botón '+' para agregar una!",
+                    message = if (isVet) {
+                        "No hay pacientes registrados todavía."
+                    } else {
+                        "No tienes mascotas registradas todavía. ¡Haz clic en el botón '+' para agregar una!"
+                    },
                     modifier = Modifier.padding(innerPadding),
                 )
             }

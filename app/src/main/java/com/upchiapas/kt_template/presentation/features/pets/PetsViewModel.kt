@@ -8,6 +8,7 @@ import com.upchiapas.kt_template.domain.model.PetStatus
 import com.upchiapas.kt_template.domain.model.UserRole
 import com.upchiapas.kt_template.domain.repository.SessionManager
 import com.upchiapas.kt_template.domain.usecase.pet.CreatePetWithPhotoUseCase
+import com.upchiapas.kt_template.domain.usecase.pet.GetAllPetsUseCase
 import com.upchiapas.kt_template.domain.usecase.pet.GetMyPetsUseCase
 import com.upchiapas.kt_template.domain.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class PetsViewModel @Inject constructor(
     private val getMyPetsUseCase: GetMyPetsUseCase,
+    private val getAllPetsUseCase: GetAllPetsUseCase,
     private val createPetWithPhotoUseCase: CreatePetWithPhotoUseCase,
     private val sessionManager: SessionManager,
     val cameraCaptureSource: CameraCaptureSource,
@@ -31,7 +33,6 @@ class PetsViewModel @Inject constructor(
     val uiState: StateFlow<PetsUiState> = _uiState.asStateFlow()
 
     init {
-        loadMyPets()
         viewModelScope.launch {
             val role = sessionManager.sessionFlow.firstOrNull()?.user?.role
             _uiState.update { state ->
@@ -40,32 +41,50 @@ class PetsViewModel @Inject constructor(
                     selectedStatus = resolveStatus(role, state.selectedStatus),
                 )
             }
+            loadPetsForRole(role)
         }
     }
 
     fun loadMyPets() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            when (val result = getMyPetsUseCase()) {
-                is Resource.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            pets = result.data,
-                        )
-                    }
+            val role = _uiState.value.currentUserRole
+                ?: sessionManager.sessionFlow.firstOrNull()?.user?.role
+            loadPetsForRole(role)
+        }
+    }
+
+    private suspend fun loadPetsForRole(role: UserRole?) {
+        _uiState.update {
+            it.copy(
+                currentUserRole = role ?: it.currentUserRole,
+                isLoading = true,
+                errorMessage = null,
+            )
+        }
+        val result = if (role == UserRole.VETERINARIO_REFUGIO) {
+            getAllPetsUseCase()
+        } else {
+            getMyPetsUseCase()
+        }
+        when (result) {
+            is Resource.Success -> {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        pets = result.data,
+                    )
                 }
-                is Resource.Error -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = result.message,
-                        )
-                    }
+            }
+            is Resource.Error -> {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = result.message,
+                    )
                 }
-                is Resource.Loading -> {
-                    _uiState.update { it.copy(isLoading = true) }
-                }
+            }
+            is Resource.Loading -> {
+                _uiState.update { it.copy(isLoading = true) }
             }
         }
     }
