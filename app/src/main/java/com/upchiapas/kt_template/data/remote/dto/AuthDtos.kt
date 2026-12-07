@@ -59,7 +59,7 @@ data class AuthResponseDto(
 data class ContactRequestDto(
     val subject: String,
     val message: String,
-    val contactChannel: String? = null,
+    val contactChannel: String = "APP_FORM",
 )
 
 @Serializable

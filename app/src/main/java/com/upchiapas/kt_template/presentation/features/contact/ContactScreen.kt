@@ -36,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,7 +75,7 @@ fun ContactScreen(
         ContactContent(
             uiState = uiState,
             onSendMessage = { subject, message ->
-                viewModel.sendMessage(subject, message)
+                viewModel.sendMessage(subject, message, "APP_FORM")
             },
             onResetState = { viewModel.resetState() },
             onSendEmailIntent = {
@@ -117,6 +118,13 @@ fun ContactContent(
     var subject by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
 
+    LaunchedEffect(uiState.successTicketId) {
+        if (uiState.successTicketId != null) {
+            subject = ""
+            message = ""
+        }
+    }
+
     if (uiState.successTicketId != null) {
         AlertDialog(
             onDismissRequest = onResetState,
@@ -124,11 +132,7 @@ fun ContactContent(
             text = { Text("Gracias por contactarnos. Tu número de ticket asignado es: ${uiState.successTicketId}") },
             confirmButton = {
                 TextButton(
-                    onClick = {
-                        onResetState()
-                        subject = ""
-                        message = ""
-                    },
+                    onClick = onResetState,
                 ) {
                     Text("Aceptar")
                 }

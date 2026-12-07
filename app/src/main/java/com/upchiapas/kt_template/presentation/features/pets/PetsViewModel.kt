@@ -8,6 +8,7 @@ import com.upchiapas.kt_template.domain.model.PetStatus
 import com.upchiapas.kt_template.domain.model.UserRole
 import com.upchiapas.kt_template.domain.repository.SessionManager
 import com.upchiapas.kt_template.domain.usecase.pet.CreatePetWithPhotoUseCase
+import com.upchiapas.kt_template.domain.usecase.pet.DeletePetUseCase
 import com.upchiapas.kt_template.domain.usecase.pet.GetAllPetsUseCase
 import com.upchiapas.kt_template.domain.usecase.pet.GetMyPetsUseCase
 import com.upchiapas.kt_template.domain.util.Resource
@@ -25,6 +26,7 @@ class PetsViewModel @Inject constructor(
     private val getMyPetsUseCase: GetMyPetsUseCase,
     private val getAllPetsUseCase: GetAllPetsUseCase,
     private val createPetWithPhotoUseCase: CreatePetWithPhotoUseCase,
+    private val deletePetUseCase: DeletePetUseCase,
     private val sessionManager: SessionManager,
     val cameraCaptureSource: CameraCaptureSource,
 ) : ViewModel() {
@@ -34,9 +36,11 @@ class PetsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val role = sessionManager.sessionFlow.firstOrNull()?.user?.role
+            val user = sessionManager.sessionFlow.firstOrNull()?.user
+            val role = user?.role
             _uiState.update { state ->
                 state.copy(
+                    currentUserId = user?.id,
                     currentUserRole = role,
                     selectedStatus = resolveStatus(role, state.selectedStatus),
                 )
@@ -189,6 +193,33 @@ class PetsViewModel @Inject constructor(
 
     private fun resolveStatus(role: UserRole?, requested: PetStatus): PetStatus {
         return if (requested in allowedStatuses(role)) requested else PetStatus.CON_DUENO
+    }
+
+    fun deletePet(petId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isDeleting = true, deleteError = null) }
+            when (val result = deletePetUseCase(petId)) {
+                is Resource.Success -> {
+                    _uiState.update { it.copy(isDeleting = false) }
+                    loadPetsForRole(_uiState.value.currentUserRole)
+                }
+                is Resource.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isDeleting = false,
+                            deleteError = result.message,
+                        )
+                    }
+                }
+                is Resource.Loading -> {
+                    _uiState.update { it.copy(isDeleting = true) }
+                }
+            }
+        }
+    }
+
+    fun clearDeleteError() {
+        _uiState.update { it.copy(deleteError = null) }
     }
 
     fun resetCreateState() {

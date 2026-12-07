@@ -11,7 +11,7 @@ class SendContactMessageUseCase @Inject constructor(
     suspend operator fun invoke(
         subject: String,
         message: String,
-        contactChannel: String? = null,
+        contactChannel: String? = "APP_FORM",
     ): Resource<ContactResult> {
         val trimmedSubject = subject.trim()
         val trimmedMessage = message.trim()
@@ -23,6 +23,7 @@ class SendContactMessageUseCase @Inject constructor(
             return Resource.Error("El mensaje no puede estar vacío")
         }
 
-        return authRepository.sendContactMessage(trimmedSubject, trimmedMessage, contactChannel)
+        val channel = if (contactChannel.isNullOrBlank()) "APP_FORM" else contactChannel
+        return authRepository.sendContactMessage(trimmedSubject, trimmedMessage, channel)
     }
 }

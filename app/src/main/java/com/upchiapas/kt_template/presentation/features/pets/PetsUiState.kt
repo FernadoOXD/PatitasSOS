@@ -13,6 +13,9 @@ data class PetsUiState(
     val isCreateSuccess: Boolean = false,
     val createError: String? = null,
     val capturedPhotoFile: File? = null,
+    val currentUserId: String? = null,
     val currentUserRole: UserRole? = null,
     val selectedStatus: PetStatus = PetStatus.CON_DUENO,
+    val isDeleting: Boolean = false,
+    val deleteError: String? = null,
 )

@@ -20,10 +20,11 @@ class ContactViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ContactUiState())
     val uiState: StateFlow<ContactUiState> = _uiState.asStateFlow()
 
-    fun sendMessage(subject: String, message: String, contactChannel: String? = null) {
+    fun sendMessage(subject: String, message: String, contactChannel: String? = "APP_FORM") {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, successTicketId = null) }
-            when (val result = sendContactMessageUseCase(subject, message, contactChannel)) {
+            val channel = if (contactChannel.isNullOrBlank()) "APP_FORM" else contactChannel
+            when (val result = sendContactMessageUseCase(subject, message, channel)) {
                 is Resource.Success -> {
                     _uiState.update {
                         it.copy(

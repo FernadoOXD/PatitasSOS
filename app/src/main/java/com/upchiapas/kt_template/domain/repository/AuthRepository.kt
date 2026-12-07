@@ -20,6 +20,6 @@ interface AuthRepository {
     suspend fun sendContactMessage(
         subject: String,
         message: String,
-        contactChannel: String? = null,
+        contactChannel: String? = "APP_FORM",
     ): Resource<ContactResult>
 }

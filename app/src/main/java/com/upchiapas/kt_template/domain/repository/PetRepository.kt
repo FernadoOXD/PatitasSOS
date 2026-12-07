@@ -22,4 +22,6 @@ interface PetRepository {
     suspend fun getAllPets(): Resource<List<Pet>>
 
     suspend fun getAvailablePets(): Resource<List<Pet>>
+
+    suspend fun deletePet(petId: String): Resource<Unit>
 }

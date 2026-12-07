@@ -1,5 +1,6 @@
 package com.upchiapas.kt_template.data.repository
 
+import com.upchiapas.kt_template.data.local.room.dao.MedicalRecordDao
 import com.upchiapas.kt_template.data.mapper.toDomain
 import com.upchiapas.kt_template.data.remote.api.PetApiService
 import com.upchiapas.kt_template.data.remote.util.safeApiCall
@@ -18,6 +19,7 @@ import javax.inject.Inject
 
 class PetRepositoryImpl @Inject constructor(
     private val petApiService: PetApiService,
+    private val medicalRecordDao: MedicalRecordDao,
     private val json: Json,
 ) : PetRepository {
 
@@ -71,5 +73,13 @@ class PetRepositoryImpl @Inject constructor(
         return safeApiCall(json = json, apiCall = { petApiService.getPets(status = "DISPONIBLE_ADOPCION") }) { list ->
             list.map { it.toDomain() }
         }
+    }
+
+    override suspend fun deletePet(petId: String): Resource<Unit> {
+        val result = safeApiCall(json = json, apiCall = { petApiService.deletePet(petId) })
+        if (result is Resource.Success) {
+            medicalRecordDao.deleteByPetId(petId)
+        }
+        return result
     }
 }

@@ -89,10 +89,11 @@ class AuthRepositoryImpl @Inject constructor(
         message: String,
         contactChannel: String?,
     ): Resource<ContactResult> {
+        val channel = if (contactChannel.isNullOrBlank()) "APP_FORM" else contactChannel
         val request = ContactRequestDto(
             subject = subject,
             message = message,
-            contactChannel = contactChannel,
+            contactChannel = channel,
         )
         return safeApiCall(json = json, apiCall = { authApiService.sendContactMessage(request) }) { dto ->
             dto.toDomain()

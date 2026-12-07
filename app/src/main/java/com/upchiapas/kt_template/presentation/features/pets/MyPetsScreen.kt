@@ -13,15 +13,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.upchiapas.kt_template.domain.model.Pet
 import com.upchiapas.kt_template.domain.model.UserRole
 import com.upchiapas.kt_template.presentation.components.EmptyStateView
 import com.upchiapas.kt_template.presentation.components.ErrorRetryView
@@ -48,6 +57,47 @@ fun MyPetsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isVet = uiState.currentUserRole == UserRole.VETERINARIO_REFUGIO
     var searchQuery by remember { mutableStateOf("") }
+    var petPendingDeletion by remember { mutableStateOf<Pet?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.deleteError) {
+        val message = uiState.deleteError ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(message)
+        viewModel.clearDeleteError()
+    }
+
+    petPendingDeletion?.let { pet ->
+        AlertDialog(
+            onDismissRequest = { if (!uiState.isDeleting) petPendingDeletion = null },
+            title = { Text("Eliminar mascota") },
+            text = {
+                Text("¿Eliminar a ${pet.name}? Se borrarán también su cartilla médica y alertas asociadas.")
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deletePet(pet.id)
+                        petPendingDeletion = null
+                    },
+                    enabled = !uiState.isDeleting,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                ) {
+                    Text("Eliminar")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { petPendingDeletion = null },
+                    enabled = !uiState.isDeleting,
+                ) {
+                    Text("Cancelar")
+                }
+            },
+        )
+    }
     val filteredPets = remember(uiState.pets, searchQuery, isVet) {
         if (!isVet || searchQuery.isBlank()) {
             uiState.pets
@@ -79,6 +129,7 @@ fun MyPetsScreen(
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Registrar Mascota")
             }
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         when {
             uiState.isLoading -> {
@@ -153,6 +204,11 @@ fun MyPetsScreen(
                                     pet = pet,
                                     onMedicalCardClick = onNavigateToMedicalCard,
                                     onReportLostClick = onNavigateToReportLost,
+                                    onDeleteClick = if (pet.ownerId == uiState.currentUserId) {
+                                        { petPendingDeletion = pet }
+                                    } else {
+                                        null
+                                    },
                                     showOwnerName = isVet,
                                 )
                             }
